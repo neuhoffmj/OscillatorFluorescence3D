@@ -100,7 +100,7 @@ for i  = [0 5 10 20 30]
     % plotSamples = (brushSamplesCy3(trial:numTrials:end)-blanks.Cy3(trial))./(brushSamplesA488(trial:numTrials:end) - blanks.A488(trial));
     normCy3 = (brushSamplesCy3./brushSamplesA488);
     normnormCy3 = normCy3./noQuenchVal;
-    errorbar([brushSamples.RightBrush], mean(1-normnormCy3), std(1-normnormCy3), ...
+    errorbar([brushSamples.RightBrush], mean(1-normnormCy3), std(1-normnormCy3)/sqrt(3), ...
         '-o', 'DisplayName', strcat("Left Brushes ", num2str(i), ' nt') , 'LineWidth',2, 'MarkerSize',9, 'CapSize', 10);
     hold on
 end
@@ -127,7 +127,7 @@ for i  = [0 5 10 20 30]
     plotSamples = (brushSamplesCy3(trial:numTrials:end)-blanks.Cy3(trial))./(brushSamplesA488(trial:numTrials:end) - blanks.A488(trial));
     normCy3 = (brushSamplesCy3./brushSamplesA488);
     normnormCy3 = normCy3./noQuenchVal;
-    errorbar([brushSamples.LeftBrush], mean(1-normnormCy3), std(1-normnormCy3), ...
+    errorbar([brushSamples.LeftBrush], mean(1-normnormCy3), std(1-normnormCy3)/sqrt(3), ...
         '-o', 'DisplayName', strcat("Right Brushes ", num2str(i), ' nt') , 'LineWidth',2, 'MarkerSize',9, 'CapSize', 10);
     hold on
 end
@@ -161,7 +161,7 @@ for i  = [0 5 10 20 30]
     plotVals = (brushSamplesCy5(trial:numTrials:end)-blanks.Cy5(trial))./(brushSamplesA488(trial:numTrials:end) - blanks.A488(trial));
     normCy5 = (brushSamplesCy5./brushSamplesA488);
     normnormCy5 = normCy5./noQuenchVal;
-    errorbar([brushSamples.RightBrush], mean(1-normnormCy5), std(1-normnormCy5), ...
+    errorbar([brushSamples.RightBrush], mean(1-normnormCy5), std(1-normnormCy5)/sqrt(3), ...
         '-o', 'DisplayName', strcat("Left Brushes ", num2str(i), ' nt') , 'LineWidth',2, 'MarkerSize',9, 'CapSize', 10);
     hold on
 end
@@ -191,7 +191,7 @@ for i  = [0 5 10 20 30]
     plotVals = (brushSamplesCy5(trial:numTrials:end)-blanks.Cy5(trial))./(brushSamplesA488(trial:numTrials:end) - blanks.A488(trial));
     normCy5 = (brushSamplesCy5./brushSamplesA488);
     normnormCy5 = normCy5./noQuenchVal;
-    errorbar([brushSamples.LeftBrush], mean(1-normnormCy5), std(1-normnormCy5), ...
+    errorbar([brushSamples.LeftBrush], mean(1-normnormCy5), std(1-normnormCy5)/sqrt(3), ...
         '-o', 'DisplayName', strcat("Right Brushes ", num2str(i), ' nt') , 'LineWidth',2, 'MarkerSize',9, 'CapSize', 10);
     hold on
 end
