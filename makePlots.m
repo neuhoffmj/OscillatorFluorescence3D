@@ -86,18 +86,22 @@ s7_6 = (samples(31).Cy5(trial)-blanks.CCy5(trial))/(samples(31).A488(trial) - bl
 if plotMultiSlices
 % Right Quench Right Brush
 rightQRB = figure('Position',[10 100 800 600]);
-fullQuenchVal = (samples(3).Cy3(trial)-blanks.Cy3(trial))/(samples(3).A488(trial) - blanks.A488(trial));
-noQuenchVal = (samples(2).Cy3(trial)-blanks.Cy3(trial))/(samples(2).A488(trial) - blanks.A488(trial));
-midVal = (samples(1).Cy3(trial)-blanks.Cy3(trial))/(samples(1).A488(trial) - blanks.A488(trial));
+fullQuenchVal = (mean(samples(3).Cy3) - mean(blanks.Cy3)) / (mean(samples(3).A488) - mean(blanks.A488));
+noQuenchVal = (mean(samples(2).Cy3) - mean(blanks.Cy3)) / (mean(samples(2).A488) - mean(blanks.A488));
+midVal = (mean(samples(1).Cy3) - mean(blanks.Cy3)) / (mean(samples(1).A488) - mean(blanks.A488));
 for i  = [0 5 10 20 30]
     % c = colororder;
     latchInds67 = ([samples.LeftLatch]==6)&([samples.RightLatch]==7);
     brushSamples = samples(([samples.LeftBrush]==i)&latchInds67);
-    brushSamplesCy3 = [samples(([samples.LeftBrush]==i)&latchInds67).Cy3];
-    brushSamplesA488 = [samples(([samples.LeftBrush]==i)&latchInds67).A488];
-    plotSamples = (brushSamplesCy3(trial:numTrials:end)-blanks.Cy3(trial))./(brushSamplesA488(trial:numTrials:end) - blanks.A488(trial));
-    plot([brushSamples.RightBrush], 1-plotSamples/noQuenchVal, ...
-        '-o', 'DisplayName', strcat("Left Brushes ", num2str(i), ' nt') , 'LineWidth',2, 'MarkerSize',9);
+    brushSamplesCy3 = reshape([samples(([samples.LeftBrush]==i)&latchInds67).Cy3], [numTrials,size(brushSamples,2)]);
+    brushSamplesA488 = reshape([samples(([samples.LeftBrush]==i)&latchInds67).A488], [numTrials,size(brushSamples,2)]);
+    brushSamplesCy3 = brushSamplesCy3 - mean(blanks.Cy3);
+    brushSamplesA488 = brushSamplesA488 - mean(blanks.A488);
+    % plotSamples = (brushSamplesCy3(trial:numTrials:end)-blanks.Cy3(trial))./(brushSamplesA488(trial:numTrials:end) - blanks.A488(trial));
+    normCy3 = (brushSamplesCy3./brushSamplesA488);
+    normnormCy3 = normCy3./noQuenchVal;
+    errorbar([brushSamples.RightBrush], mean(1-normnormCy3), std(1-normnormCy3), ...
+        '-o', 'DisplayName', strcat("Left Brushes ", num2str(i), ' nt') , 'LineWidth',2, 'MarkerSize',9, 'CapSize', 10);
     hold on
 end
 % noQuench = yline(noQuenchVal, '-g','LineWidth',3, 'DisplayName','No Quenching');
@@ -114,18 +118,17 @@ saveas(rightQRB, sprintf(strcat('plots/','Right Quench vs. Right Brush Trial %d.
 
 % Right Quench Left Brush
 rightQLB = figure('Position',[10 100 800 600]);
-noQuenchVal = (samples(2).Cy3(trial)-blanks.Cy3(trial))/(samples(2).A488(trial) - blanks.A488(trial));
-midVal = (samples(1).Cy3(trial)-blanks.Cy3(trial))/(samples(1).A488(trial) - blanks.A488(trial));
-fullQuenchVal = (samples(3).Cy3(trial)-blanks.Cy3(trial))/(samples(3).A488(trial) - blanks.A488(trial));
 for i  = [0 5 10 20 30]
     % c = colororder;
     latchInds67 = ([samples.LeftLatch]==6)&([samples.RightLatch]==7);
     brushSamples = samples(([samples.RightBrush]==i)&latchInds67);
-    brushSamplesCy3 = [samples(([samples.RightBrush]==i)&latchInds67).Cy3];
-    brushSamplesA488 = [samples(([samples.RightBrush]==i)&latchInds67).A488];
+    brushSamplesCy3 = reshape([samples(([samples.RightBrush]==i)&latchInds67).Cy3], [numTrials,size(brushSamples,2)]);
+    brushSamplesA488 = reshape([samples(([samples.RightBrush]==i)&latchInds67).A488], [numTrials,size(brushSamples,2)]);
     plotSamples = (brushSamplesCy3(trial:numTrials:end)-blanks.Cy3(trial))./(brushSamplesA488(trial:numTrials:end) - blanks.A488(trial));
-    plot([brushSamples.LeftBrush], 1-plotSamples/noQuenchVal, ...
-        '-o', 'DisplayName', strcat("Right Brushes ", num2str(i), ' nt') , 'LineWidth',2, 'MarkerSize',9);
+    normCy3 = (brushSamplesCy3./brushSamplesA488);
+    normnormCy3 = normCy3./noQuenchVal;
+    errorbar([brushSamples.LeftBrush], mean(1-normnormCy3), std(1-normnormCy3), ...
+        '-o', 'DisplayName', strcat("Right Brushes ", num2str(i), ' nt') , 'LineWidth',2, 'MarkerSize',9, 'CapSize', 10);
     hold on
 end
 % noQuench = yline((samples(2).Cy3(trial)-blanks.Cy3(trial))/(samples(2).A488(trial) - blanks.A488(trial)), '-g','LineWidth',3, 'DisplayName','No Quenching');
@@ -146,18 +149,20 @@ end
 
 % Left Quench Right Brush
 leftQRB = figure('Position',[10 100 800 600]);
-noQuenchVal = (samples(2).Cy5(trial)-blanks.Cy5(trial))/(samples(2).A488(trial) - blanks.A488(trial));
-midVal = (samples(1).Cy5(trial)-blanks.Cy5(trial))/(samples(1).A488(trial) - blanks.A488(trial));
-fullQuenchVal = (samples(4).Cy5(trial)-blanks.Cy5(trial))/(samples(3).A488(trial) - blanks.A488(trial));
+fullQuenchVal = (mean(samples(4).Cy5) - mean(blanks.Cy5)) / (mean(samples(4).A488) - mean(blanks.A488));
+noQuenchVal = (mean(samples(2).Cy5) - mean(blanks.Cy5)) / (mean(samples(2).A488) - mean(blanks.A488));
+midVal = (mean(samples(1).Cy5) - mean(blanks.Cy5)) / (mean(samples(1).A488) - mean(blanks.A488));
 for i  = [0 5 10 20 30]
     % c = colororder;
     latchInds67 = ([samples.LeftLatch]==6)&([samples.RightLatch]==7);
     brushSamples = samples(([samples.LeftBrush]==i)&latchInds67);
-    brushSamplesCy5 = [samples(([samples.LeftBrush]==i)&latchInds67).Cy5];
-    brushSamplesA488 = [samples(([samples.LeftBrush]==i)&latchInds67).A488];
+    brushSamplesCy5 = reshape([samples(([samples.LeftBrush]==i)&latchInds67).Cy5], [numTrials,size(brushSamples,2)]);
+    brushSamplesA488 = reshape([samples(([samples.LeftBrush]==i)&latchInds67).A488], [numTrials,size(brushSamples,2)]);
     plotVals = (brushSamplesCy5(trial:numTrials:end)-blanks.Cy5(trial))./(brushSamplesA488(trial:numTrials:end) - blanks.A488(trial));
-    plot([brushSamples.RightBrush], 1-plotVals/noQuenchVal, ...
-        '-o', 'DisplayName', strcat("Left Brushes ", num2str(i), ' nt') , 'LineWidth',2, 'MarkerSize',9);
+    normCy5 = (brushSamplesCy5./brushSamplesA488);
+    normnormCy5 = normCy5./noQuenchVal;
+    errorbar([brushSamples.RightBrush], mean(1-normnormCy5), std(1-normnormCy5), ...
+        '-o', 'DisplayName', strcat("Left Brushes ", num2str(i), ' nt') , 'LineWidth',2, 'MarkerSize',9, 'CapSize', 10);
     hold on
 end
 % noQuench = yline((samples(2).Cy5(trial)-blanks.Cy5(trial))/(samples(2).A488(trial) - blanks.A488(trial)), '-g','LineWidth',3, 'DisplayName','No Quenching');
@@ -177,18 +182,17 @@ saveas(leftQRB, sprintf(strcat('plots/','Left Quench vs. Right Brush Trial %d.pn
 
 % Left Quench Left Brush
 leftQLB = figure('Position',[10 100 800 600]);
-noQuenchVal = (samples(2).Cy5(trial)-blanks.Cy5(trial))/(samples(2).A488(trial) - blanks.A488(trial));
-midVal = (samples(1).Cy5(trial)-blanks.Cy5(trial))/(samples(1).A488(trial) - blanks.A488(trial));
-fullQuenchVal = (samples(4).Cy5(trial)-blanks.Cy5(trial))/(samples(3).A488(trial) - blanks.A488(trial));
 for i  = [0 5 10 20 30]
     % c = colororder;
     latchInds67 = ([samples.LeftLatch]==6)&([samples.RightLatch]==7);
     brushSamples = samples(([samples.RightBrush]==i)&latchInds67);
-    brushSamplesCy5 = [samples(([samples.RightBrush]==i)&latchInds67).Cy5];
-    brushSamplesA488 = [samples(([samples.RightBrush]==i)&latchInds67).A488];
+    brushSamplesCy5 = reshape([samples(([samples.RightBrush]==i)&latchInds67).Cy5], [numTrials,size(brushSamples,2)]);
+    brushSamplesA488 = reshape([samples(([samples.RightBrush]==i)&latchInds67).A488], [numTrials,size(brushSamples,2)]);
     plotVals = (brushSamplesCy5(trial:numTrials:end)-blanks.Cy5(trial))./(brushSamplesA488(trial:numTrials:end) - blanks.A488(trial));
-    plot([brushSamples.LeftBrush], 1-plotVals/noQuenchVal, ...
-        '-o', 'DisplayName', strcat("Right Brushes ", num2str(i), ' nt') , 'LineWidth',2, 'MarkerSize',9);
+    normCy5 = (brushSamplesCy5./brushSamplesA488);
+    normnormCy5 = normCy5./noQuenchVal;
+    errorbar([brushSamples.LeftBrush], mean(1-normnormCy5), std(1-normnormCy5), ...
+        '-o', 'DisplayName', strcat("Right Brushes ", num2str(i), ' nt') , 'LineWidth',2, 'MarkerSize',9, 'CapSize', 10);
     hold on
 end
 % noQuench = yline((samples(2).Cy5(trial)-blanks.Cy5(trial))/(samples(2).A488(trial) - blanks.A488(trial)), '-g','LineWidth',3, 'DisplayName','No Quenching');
